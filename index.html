@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Cheat-Sheet — Reusable Recipe View</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-stone-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-amber-200 dark:selection:bg-amber-900/60 transition-colors duration-200 lg:h-screen lg:overflow-hidden flex flex-col">
+
+    <!-- Top Control Bar -->
+    <header class="shrink-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-stone-200 dark:border-slate-800 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm z-20">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <!-- Kitchen Utensils Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">
+                    Kitchen Cheat-Sheet
+                </h1>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block mt-0.5">
+                    Tap any step to check off • Paste Google Docs/Markdown anytime
+                </p>
+            </div>
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <!-- Load Recipe Modal Trigger -->
+            <button id="openLoaderBtn" type="button"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 shadow-sm transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14"/><path d="M5 12h14"/>
+                </svg>
+                <span>Load Recipe</span>
+            </button>
+
+            <!-- Reset Checkboxes -->
+            <button id="resetBtn" type="button" title="Uncheck all steps"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-stone-300 dark:border-slate-700 transition cursor-pointer">
+                Reset
+            </button>
+
+            <!-- Font Size Controls (A- / A+) -->
+            <div class="flex items-center rounded-lg border border-stone-300 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 overflow-hidden" role="group" aria-label="Font size controls">
+                <button id="fontDownBtn" type="button" title="Decrease text size"
+                    class="px-2 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                    A-
+                </button>
+                <div class="w-px h-4 bg-stone-300 dark:bg-slate-700"></div>
+                <button id="fontUpBtn" type="button" title="Increase text size"
+                    class="px-2 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-stone-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                    A+
+                </button>
+            </div>
+
+            <!-- High-Contrast Dark Mode Toggle -->
+            <button id="themeBtn" type="button" title="Toggle Dark / Light Mode"
+                class="p-1.5 sm:p-2 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-stone-300 dark:border-slate-700 transition cursor-pointer"
+                aria-label="Toggle Dark Mode">
+                <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                </svg>
+                <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                </svg>
+            </button>
+
+            <!-- Screen Wake Lock Toggle -->
+            <button id="wakeLockBtn" type="button" title="Keep laptop screen awake while cooking"
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-stone-300 dark:border-slate-700 transition cursor-pointer">
+                <span id="wakeDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                <span id="wakeText" class="hidden md:inline">Keep Awake</span>
+            </button>
+
+            <!-- Prominent Fullscreen Toggle Button -->
+            <button id="fullscreenBtn" type="button"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white shadow-sm transition cursor-pointer">
+                <svg id="fsExpandIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+                </svg>
+                <svg id="fsCompressIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>
+                </svg>
+                <span id="fsBtnText">Fullscreen</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Non-blocking Toast Banner -->
+    <div id="toastBanner" class="hidden fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 dark:bg-amber-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 dark:border-amber-400 transition-opacity duration-200">
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Main Two-Column Single-Viewport Container -->
+    <main id="cheatSheetMain" class="flex-1 min-h-0 p-3 sm:p-4 lg:p-4 grid grid-cols-1 lg:grid-cols-2 gap-3.5 lg:gap-4 max-w-[1920px] w-full mx-auto">
+        <!-- Columns dynamically rendered by renderCheatSheet() -->
+    </main>
+
+    <!-- Load / Parse / Save Recipe Drawer-Modal -->
+    <div id="loaderModal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="loaderModalTitle">
+        <div class="bg-white dark:bg-slate-900 border-2 border-stone-200 dark:border-slate-700 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="shrink-0 px-5 py-3.5 bg-stone-50 dark:bg-slate-800/90 border-b border-stone-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                <div>
+                    <h2 id="loaderModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                        Load &amp; Parse Google Doc / Markdown Recipes
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Paste text from Google Docs or Markdown, auto-abbreviate into Left/Right columns, save locally, or export standalone HTML.
+                    </p>
+                </div>
+                <button id="closeLoaderBtn" type="button" title="Close modal"
+                    class="p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-stone-200/70 dark:hover:bg-slate-700 transition cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Left Side: Paste & Parse Source (7 cols) -->
+                <div class="lg:col-span-7 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="rawRecipeInput" class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            1. Paste Recipe Text or Markdown (Google Docs / Notes)
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <label class="text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer">
+                                <span>Import .md / .txt</span>
+                                <input id="fileUploadInput" type="file" accept=".md,.txt,.markdown,text/plain" class="hidden">
+                            </label>
+                            <span class="text-slate-300 dark:text-slate-600">|</span>
+                            <button id="restoreDefaultBtn" type="button" class="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer">
+                                Restore Default Example
+                            </button>
+                        </div>
+                    </div>
+
+                    <textarea id="rawRecipeInput" rows="11"
+                        placeholder="Paste 1 or 2 full recipes from Google Docs or Markdown here...&#10;&#10;Tip: Include headings (like ## Garlic Butter Salmon or ### Homemade Mashed Potatoes), times/temps, ingredients, and numbered/bulleted steps. The parser will extract key amounts/temps and condense into crisp kitchen steps."
+                        class="w-full flex-1 min-h-[220px] p-3.5 rounded-xl text-xs sm:text-sm font-mono bg-stone-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 border border-stone-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-y"></textarea>
+
+                    <!-- Target Column & Density Controls -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-stone-50 dark:bg-slate-800/60 p-3 rounded-xl border border-stone-200 dark:border-slate-700">
+                        <div>
+                            <label for="targetSlotSelect" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                Apply Parsed Output To
+                            </label>
+                            <select id="targetSlotSelect"
+                                class="w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="both">Both Columns (Split if 2 recipes, or 1+1)</option>
+                                <option value="left">Left Column Only</option>
+                                <option value="right">Right Column Only</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="detailLevelSelect" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                Abbreviated Detail
+                            </label>
+                            <select id="detailLevelSelect"
+                                class="w-full px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                <option value="compact" selected>Compact Cheat-Sheet (3–4 stages)</option>
+                                <option value="expanded">Detailed Steps (Up to 6 stages)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="savePresetNameInput" class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                Preset Name (Optional)
+                            </label>
+                            <input id="savePresetNameInput" type="text" placeholder="e.g. Holiday Mains"
+                                class="w-full px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+
+                    <!-- Primary Modal Actions -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="parseAndApplyBtn" type="button"
+                                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition cursor-pointer">
+                                Parse &amp; Show on Cheat-Sheet
+                            </button>
+                            <button id="savePresetBtn" type="button"
+                                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+                                Save to Local Library
+                            </button>
+                        </div>
+
+                        <button id="downloadStandaloneBtn" type="button"
+                            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition cursor-pointer">
+                            Download Standalone .HTML
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Side: Saved localStorage Recipes & Quick Swaps (5 cols) -->
+                <div class="lg:col-span-5 flex flex-col gap-3 bg-stone-50/80 dark:bg-slate-800/40 p-3.5 rounded-xl border border-stone-200 dark:border-slate-700/80">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            2. Saved Recipes (localStorage)
+                        </h3>
+                        <span id="savedCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                            0 saved
+                        </span>
+                    </div>
+
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Load a saved two-column sheet or click <strong>Left</strong> / <strong>Right</strong> on any saved recipe to swap it into a column.
+                    </p>
+
+                    <div id="savedPresetsList" class="flex-1 overflow-y-auto space-y-2.5 pr-1 max-h-[340px]">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * DEFAULT_RECIPES
+         * Pre-populated default two-column cheat-sheet:
+         * Left: My Turkey Recipe | Right: Homemade Mashed Potatoes
+         */
+        const DEFAULT_RECIPES = {
+            left: {
+                title: 'My Turkey Recipe',
+                accent: 'amber',
+                badges: ['12–17 lb', '325°F (165°C)', '3–4 hrs'],
+                steps: [
+                    {
+                        stage: '1. Brine (3 days prior)',
+                        body: 'Simmer <strong class="font-bold text-slate-950 dark:text-white">4,000g water</strong>, <strong class="font-bold text-slate-950 dark:text-white">400g kosher salt</strong>, <strong class="font-bold text-slate-950 dark:text-white">100g sugar</strong>, <strong class="font-bold text-slate-950 dark:text-white">4–5 bay leaves</strong>, <strong class="font-bold text-slate-950 dark:text-white">3–4 halved garlic heads</strong>, and <strong class="font-bold text-slate-950 dark:text-white">1 poultry herb clamshell</strong> (sage, rosemary, thyme) for <strong class="font-bold text-slate-950 dark:text-white">10 mins</strong>; pour over <strong class="font-bold text-slate-950 dark:text-white">4,000g ice</strong> to cool. Inject breast (<strong class="font-bold text-slate-950 dark:text-white">5–6x/side</strong>) and legs/thighs (<strong class="font-bold text-slate-950 dark:text-white">2–3x/side</strong>), submerge in bucket, cover, and refrigerate <strong class="font-bold text-slate-950 dark:text-white">3 full days</strong>.'
+                    },
+                    {
+                        stage: '2. Prep',
+                        body: 'Rinse inside/out with cold water and pat dry. Mix <strong class="font-bold text-slate-950 dark:text-white">3/4 cup olive oil</strong>, <strong class="font-bold text-slate-950 dark:text-white">3 tbsp minced garlic</strong>, <strong class="font-bold text-slate-950 dark:text-white">2 tbsp chopped rosemary</strong>, <strong class="font-bold text-slate-950 dark:text-white">1 tbsp chopped basil</strong>, <strong class="font-bold text-slate-950 dark:text-white">1 tbsp Italian seasoning</strong>, and <strong class="font-bold text-slate-950 dark:text-white">1 tsp black pepper</strong> (no salt added due to brine).'
+                    },
+                    {
+                        stage: '3. Roast & Rest',
+                        body: 'Preheat oven to <strong class="font-bold text-slate-950 dark:text-white">325°F (165°C)</strong>. Loosen skin over breast down to drumsticks; spread herb mix under skin and over breast exterior (pin with toothpicks if needed). Set turkey on rack in roasting pan with <strong class="font-bold text-slate-950 dark:text-white">~1/4 in. water</strong>; roast <strong class="font-bold text-slate-950 dark:text-white">3–4 hrs</strong>, basting occasionally, to <strong class="font-bold text-rose-700 dark:text-rose-400 underline decoration-2 underline-offset-2">170°F–180°F (80°C)</strong> internal temp. Rest loosely tented in foil for <strong class="font-bold text-slate-950 dark:text-white">20 mins</strong> before carving.'
+                    }
+                ]
+            },
+            right: {
+                title: 'Homemade Mashed Potatoes',
+                accent: 'emerald',
+                badges: ['4 servings', 'Stovetop', '~35 mins'],
+                steps: [
+                    {
+                        stage: '1. Boil',
+                        body: 'Cover <strong class="font-bold text-slate-950 dark:text-white">4 peeled, quartered Idaho (~2 lb) potatoes</strong> with cold water + <strong class="font-bold text-slate-950 dark:text-white">1/2 tsp salt</strong> in a medium saucepan. Cover, bring to a boil over high heat, then simmer covered <strong class="font-bold text-slate-950 dark:text-white">~15 mins</strong> until fork-tender.'
+                    },
+                    {
+                        stage: '2. Dry & Mash',
+                        body: 'Drain in a colander, return to warm pan, and shake over low heat <strong class="font-bold text-slate-950 dark:text-white">10–15 secs</strong> to evaporate moisture. Off heat, mash with a masher, ricer, or fork (avoid blenders/processors). Fold in <strong class="font-bold text-slate-950 dark:text-white">1/2 cup milk</strong>, <strong class="font-bold text-slate-950 dark:text-white">3 tbsp butter</strong>, and <strong class="font-bold text-slate-950 dark:text-white">salt/pepper to taste</strong> until smooth.'
+                    }
+                ]
+            }
+        };
+
+        const STORAGE_ACTIVE_KEY = 'kitchen_cheatsheet_active_v1';
+        const STORAGE_PRESETS_KEY = 'kitchen_cheatsheet_presets_v1';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM References ---
+            const cheatSheetMain = document.getElementById('cheatSheetMain');
+            const toastBanner = document.getElementById('toastBanner');
+            const toastMessage = document.getElementById('toastMessage');
+
+            // Modal & Parser DOM
+            const loaderModal = document.getElementById('loaderModal');
+            const openLoaderBtn = document.getElementById('openLoaderBtn');
+            const closeLoaderBtn = document.getElementById('closeLoaderBtn');
+            const rawRecipeInput = document.getElementById('rawRecipeInput');
+            const fileUploadInput = document.getElementById('fileUploadInput');
+            const restoreDefaultBtn = document.getElementById('restoreDefaultBtn');
+            const targetSlotSelect = document.getElementById('targetSlotSelect');
+            const detailLevelSelect = document.getElementById('detailLevelSelect');
+            const savePresetNameInput = document.getElementById('savePresetNameInput');
+            const parseAndApplyBtn = document.getElementById('parseAndApplyBtn');
+            const savePresetBtn = document.getElementById('savePresetBtn');
+            const downloadStandaloneBtn = document.getElementById('downloadStandaloneBtn');
+            const savedPresetsList = document.getElementById('savedPresetsList');
+            const savedCountBadge = document.getElementById('savedCountBadge');
+
+            // --- Application State ---
+            let activeRecipes = loadActiveRecipes();
+            let fontSizes = [13.5, 14.5, 15.5, 17, 18.5];
+            let currentSizeIndex = 2;
+            let toastTimer = null;
+
+            // --- Helper: Non-blocking Toast ---
+            function showToast(msg) {
+                toastMessage.textContent = msg;
+                toastBanner.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBanner.classList.add('hidden');
+                }, 3600);
+            }
+
+            // --- Helper: Safe HTML Escaping ---
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            /**
+             * Highlights key measurements, temperatures, and durations in plain text
+             * so parsed Google Doc / Markdown recipes match the crisp cheat-sheet style.
+             */
+            function highlightMeasurements(plainText) {
+                const escaped = escapeHtml(plainText);
+                return escaped.replace(
+                    /(\b\d+(?:[.,–-]\d+)?\s*(?:°[FC]|mins?|hrs?|hours?|secs?|seconds?|lbs?|oz|cups?|tbsp|tsp|grams?|g|kg|ml|liters?|quarts?|qt)\b|\b\d+\s*\/\s*\d+\s*(?:cup|tbsp|tsp|lb|oz|in\.?)?)/gi,
+                    '<strong class="font-bold text-slate-950 dark:text-white">$1</strong>'
+                );
+            }
+
+            // --- Storage Helpers ---
+            function loadActiveRecipes() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_ACTIVE_KEY);
+                    if (!raw) return structuredClone(DEFAULT_RECIPES);
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.left && parsed.right) {
+                        return parsed;
+                    }
+                } catch (err) {
+                    console.warn('Could not load saved active recipes:', err);
+                }
+                return structuredClone(DEFAULT_RECIPES);
+            }
+
+            function saveActiveRecipes() {
+                try {
+                    localStorage.setItem(STORAGE_ACTIVE_KEY, JSON.stringify(activeRecipes));
+                } catch (err) {
+                    console.warn('Could not persist active recipes:', err);
+                }
+            }
+
+            function getSavedPresets() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_PRESETS_KEY);
+                    const list = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(list) ? list : [];
+                } catch (err) {
+                    return [];
+                }
+            }
+
+            function setSavedPresets(list) {
+                try {
+                    localStorage.setItem(STORAGE_PRESETS_KEY, JSON.stringify(list));
+                } catch (err) {
+                    showToast('Unable to save preset to browser storage.');
+                }
+            }
+
+            /**
+             * Smart Google Docs / Markdown / Plain-Text Recipe Parser
+             * Splits multi-recipe pastes by top/second-level headings when two recipes are pasted,
+             * extracts temps/times/servings as badges, and abbreviates steps into stage + concise action.
+             */
+            function parseRawRecipeText(rawText, detailMode = 'compact') {
+                const cleaned = String(rawText || '').replace(/\r\n/g, '\n').trim();
+                if (!cleaned) {
+                    return [];
+                }
+
+                // Detect if user pasted two distinct recipes separated by --- or two major recipe headings
+                const sections = splitIntoRecipeBlocks(cleaned);
+                return sections.map((block, idx) => buildRecipeObjectFromBlock(block, idx === 0 ? 'amber' : 'emerald', detailMode));
+            }
+
+            function splitIntoRecipeBlocks(text) {
+                // Split on horizontal rules first if present
+                if (/\n-{3,}\n/.test(text)) {
+                    const parts = text.split(/\n-{3,}\n/).map(s => s.trim()).filter(Boolean);
+                    if (parts.length >= 2) return parts.slice(0, 2);
+                }
+
+                // Look for multiple H2/H3 markdown headings that don't look like sub-sections (Ingredients/Instructions/Metadata/Macros/Notes)
+                const lines = text.split('\n');
+                const headingIndices = [];
+                const subHeadingRegex = /^(ingredients?|instructions?|directions?|method|prep|notes?|substitutions?|metadata|macros?|nutrition)\b/i;
+
+                lines.forEach((line, i) => {
+                    const trimmed = line.trim();
+                    const hMatch = trimmed.match(/^#{1,3}\s+(.+)$/);
+                    if (hMatch) {
+                        const titleCandidate = hMatch[1].replace(/\*+/g, '').trim();
+                        if (!subHeadingRegex.test(titleCandidate)) {
+                            headingIndices.push(i);
+                        }
+                    }
+                });
+
+                if (headingIndices.length >= 2) {
+                    const firstBlock = lines.slice(headingIndices[0], headingIndices[1]).join('\n').trim();
+                    const secondBlock = lines.slice(headingIndices[1]).join('\n').trim();
+                    if (firstBlock && secondBlock) {
+                        return [firstBlock, secondBlock];
+                    }
+                }
+
+                return [text];
+            }
+
+            function buildRecipeObjectFromBlock(blockText, accentColor, detailMode) {
+                const lines = blockText.split('\n').map(l => l.trim()).filter(Boolean);
+
+                // Extract title from first heading or first non-metadata line
+                let title = accentColor === 'amber' ? 'Custom Recipe (Left)' : 'Custom Recipe (Right)';
+                for (const line of lines) {
+                    const headingMatch = line.match(/^#{1,4}\s+(.+)$/);
+                    if (headingMatch) {
+                        title = headingMatch[1].replace(/\*+/g, '').trim();
+                        break;
+                    }
+                    if (!line.startsWith('*') && !line.startsWith('-') && !/^\d+[\.)]/.test(line) && line.length < 70) {
+                        title = line.replace(/\*+/g, '').trim();
+                        break;
+                    }
+                }
+
+                // Extract quick badges (temps, cook/total times, servings)
+                const badges = [];
+                const tempMatch = blockText.match(/\b(\d{3}°\s*[FC])\b/i);
+                if (tempMatch) badges.push(tempMatch[1].toUpperCase());
+
+                const timeMatch = blockText.match(/\b(\d+(?:[–-]\d+)?\s*(?:hrs?|hours?|mins?|minutes?))\b/i);
+                if (timeMatch) badges.push(timeMatch[1]);
+
+                const servMatch = blockText.match(/\b(\d+(?:[–-]\d+)?\s*servings?)\b/i);
+                if (servMatch) badges.push(servMatch[1]);
+
+                if (badges.length === 0) {
+                    badges.push('Cheat-Sheet');
+                }
+
+                // Gather candidate instruction lines (numbered steps, bulleted steps after "Instructions/Method", or sentences)
+                let inInstructionsZone = false;
+                const rawSteps = [];
+
+                for (const line of lines) {
+                    const plain = line.replace(/^#{1,4}\s+/, '').replace(/\*+/g, '').trim();
+                    if (/^(instructions?|directions?|method|steps?)\b/i.test(plain)) {
+                        inInstructionsZone = true;
+                        continue;
+                    }
+                    if (/^(ingredients?|metadata|macros?|notes?|substitutions?)\b/i.test(plain)) {
+                        inInstructionsZone = false;
+                        continue;
+                    }
+
+                    const numberedMatch = plain.match(/^\d+[\.)]\s+(.+)$/);
+                    const bulletMatch = plain.match(/^[-*•]\s+(.+)$/);
+
+                    if (numberedMatch) {
+                        rawSteps.push(numberedMatch[1].trim());
+                    } else if (inInstructionsZone && bulletMatch) {
+                        rawSteps.push(bulletMatch[1].trim());
+                    } else if (inInstructionsZone && plain.length > 20) {
+                        rawSteps.push(plain);
+                    }
+                }
+
+                // Fallback: if no explicit Instructions section was detected, extract action-like sentences/lines
+                if (rawSteps.length === 0) {
+                    const actionVerbRegex = /\b(preheat|boil|simmer|bake|roast|whisk|stir|mix|chop|dice|slice|sauté|saute|sear|melt|drain|mash|combine|season|rest|serve|fold|heat|cook)\b/i;
+                    for (const line of lines) {
+                        const plain = line.replace(/^#{1,4}\s+/, '').replace(/^[-*•\d.)]+\s*/, '').replace(/\*+/g, '').trim();
+                        if (plain.length > 18 && !plain.includes(':') && actionVerbRegex.test(plain)) {
+                            rawSteps.push(plain);
+                        }
+                    }
+                }
+
+                // Final fallback if still sparse: split prose into sentences
+                if (rawSteps.length === 0) {
+                    const sentences = blockText
+                        .replace(/[#*`]/g, '')
+                        .split(/(?<=[.!?])\s+/)
+                        .map(s => s.trim())
+                        .filter(s => s.length > 15);
+                    rawSteps.push(...sentences.slice(0, 4));
+                }
+
+                const maxSteps = detailMode === 'expanded' ? 6 : 4;
+                const condensed = condenseSteps(rawSteps, maxSteps);
+
+                return {
+                    title,
+                    accent: accentColor,
+                    badges: badges.slice(0, 3),
+                    steps: condensed
+                };
+            }
+
+            /**
+             * Condenses raw steps into concise stage-labeled cheat-sheet items.
+             */
+            function condenseSteps(stepsArray, maxItems) {
+                if (!stepsArray.length) {
+                    return [{
+                        stage: '1. Prep & Cook',
+                        body: 'Follow your pasted recipe steps and check for doneness before serving.'
+                    }];
+                }
+
+                // Group steps evenly if there are more than maxItems
+                const groups = [];
+                if (stepsArray.length <= maxItems) {
+                    for (const s of stepsArray) groups.push([s]);
+                } else {
+                    const chunkSize = Math.ceil(stepsArray.length / maxItems);
+                    for (let i = 0; i < stepsArray.length; i += chunkSize) {
+                        groups.push(stepsArray.slice(i, i + chunkSize));
+                    }
+                }
+
+                return groups.slice(0, maxItems).map((group, idx) => {
+                    const combined = group
+                        .map(item => shortenSentence(item))
+                        .join(' ');
+                    const stageLabel = inferStageLabel(combined, idx + 1);
+                    return {
+                        stage: stageLabel,
+                        body: highlightMeasurements(combined)
+                    };
+                });
+            }
+
+            function shortenSentence(text) {
+                // Trim filler phrases while preserving key measurements, times, and temps
+                let s = text
+                    .replace(/\b(in order to|make sure to|be careful not to|take care not to|slowly and carefully)\b/gi, '')
+                    .replace(/\s{2,}/g, ' ')
+                    .trim();
+
+                if (s.length > 230) {
+                    const cut = s.slice(0, 227);
+                    const lastSpace = cut.lastIndexOf(' ');
+                    s = (lastSpace > 120 ? cut.slice(0, lastSpace) : cut).trim() + '…';
+                }
+                return s;
+            }
+
+            function inferStageLabel(text, stepNumber) {
+                if (/\b(brine|marinat|soak|thaw)\b/i.test(text)) return `${stepNumber}. Prep & Marinate`;
+                if (/\b(preheat|chop|dice|slice|whisk|mix|combine|prep)\b/i.test(text)) return `${stepNumber}. Prep`;
+                if (/\b(boil|simmer|blanch)\b/i.test(text)) return `${stepNumber}. Boil / Simmer`;
+                if (/\b(roast|bake|oven|sear|sauté|saute|fry|grill|cook)\b/i.test(text)) return `${stepNumber}. Cook`;
+                if (/\b(mash|drain|whisk|toss|fold|season)\b/i.test(text)) return `${stepNumber}. Finish`;
+                if (/\b(rest|carve|serve|plate|cool)\b/i.test(text)) return `${stepNumber}. Rest & Serve`;
+                return `${stepNumber}. Step ${stepNumber}`;
+            }
+
+            // --- Render Two-Column Single-Viewport Cheat-Sheet ---
+            function renderCheatSheet() {
+                const columns = [
+                    { key: 'left', recipe: activeRecipes.left },
+                    { key: 'right', recipe: activeRecipes.right }
+                ];
+
+                cheatSheetMain.innerHTML = columns.map(({ key, recipe }) => {
+                    const isAmber = recipe.accent !== 'emerald';
+                    const headerBg = isAmber
+                        ? 'bg-amber-50/85 dark:bg-slate-800/85'
+                        : 'bg-emerald-50/85 dark:bg-slate-800/85';
+                    const stageColor = isAmber
+                        ? 'text-amber-800 dark:text-amber-400'
+                        : 'text-emerald-800 dark:text-emerald-400';
+                    const hoverBg = isAmber
+                        ? 'hover:bg-amber-50/60 dark:hover:bg-slate-800'
+                        : 'hover:bg-emerald-50/60 dark:hover:bg-slate-800';
+                    const checkboxColor = isAmber
+                        ? 'text-amber-600 focus:ring-amber-500'
+                        : 'text-emerald-600 focus:ring-emerald-500';
+
+                    const badgeColors = [
+                        isAmber
+                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 border-amber-300/70 dark:border-amber-800'
+                            : 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300/70 dark:border-emerald-800',
+                        'bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-300 border-rose-300/70 dark:border-rose-800',
+                        'bg-slate-200/80 text-slate-800 dark:bg-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600'
+                    ];
+
+                    const badgesHtml = (recipe.badges || []).slice(0, 3).map((b, i) => `
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-bold border ${badgeColors[i] || badgeColors[2]}">
+                            ${escapeHtml(b)}
+                        </span>
+                    `).join('');
+
+                    const stepsHtml = (recipe.steps || []).map((step) => `
+                        <label class="step-item group flex items-start gap-3 p-3 rounded-xl bg-stone-50 ${hoverBg} dark:bg-slate-800/50 border border-stone-200 dark:border-slate-700/80 cursor-pointer transition select-none">
+                            <input type="checkbox" class="step-checkbox mt-0.5 w-5 h-5 rounded-md border-2 border-slate-400 ${checkboxColor} cursor-pointer shrink-0">
+                            <div class="step-text leading-snug text-slate-800 dark:text-slate-200 transition-opacity" style="font-size: ${fontSizes[currentSizeIndex]}px;">
+                                <span class="font-extrabold ${stageColor}">${escapeHtml(step.stage)}:</span>
+                                ${step.body}
+                            </div>
+                        </label>
+                    `).join('');
+
+                    return `
+                        <section data-col="${key}" class="bg-white dark:bg-slate-900 rounded-2xl border-2 border-stone-200 dark:border-slate-800 shadow-sm flex flex-col min-h-0 overflow-hidden">
+                            <div class="shrink-0 px-4 sm:px-5 py-3 ${headerBg} border-b border-stone-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                    ${escapeHtml(recipe.title)}
+                                </h2>
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${badgesHtml}
+                                </div>
+                            </div>
+                            <div class="flex-1 min-h-0 p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 overflow-y-auto lg:overflow-hidden">
+                                ${stepsHtml}
+                            </div>
+                        </section>
+                    `;
+                }).join('');
+
+                bindCheckboxListeners();
+            }
+
+            // --- Interactive Checkboxes & Reset ---
+            function bindCheckboxListeners() {
+                const checkboxes = document.querySelectorAll('.step-checkbox');
+                checkboxes.forEach((cb) => {
+                    cb.addEventListener('change', (e) => {
+                        const label = e.target.closest('.step-item');
+                        const textDiv = label.querySelector('.step-text');
+                        if (e.target.checked) {
+                            textDiv.classList.add('opacity-45', 'line-through');
+                        } else {
+                            textDiv.classList.remove('opacity-45', 'line-through');
+                        }
+                    });
+                });
+            }
+
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                const checkboxes = document.querySelectorAll('.step-checkbox');
+                checkboxes.forEach((cb) => {
+                    cb.checked = false;
+                    const textDiv = cb.closest('.step-item').querySelector('.step-text');
+                    textDiv.classList.remove('opacity-45', 'line-through');
+                });
+                showToast('All recipe steps unchecked.');
+            });
+
+            // --- Font Size Scaling (A- / A+) ---
+            function applyFontSize() {
+                const size = fontSizes[currentSizeIndex];
+                document.querySelectorAll('.step-text').forEach((el) => {
+                    el.style.fontSize = `${size}px`;
+                });
+            }
+
+            document.getElementById('fontDownBtn').addEventListener('click', () => {
+                if (currentSizeIndex > 0) {
+                    currentSizeIndex--;
+                    applyFontSize();
+                }
+            });
+
+            document.getElementById('fontUpBtn').addEventListener('click', () => {
+                if (currentSizeIndex < fontSizes.length - 1) {
+                    currentSizeIndex++;
+                    applyFontSize();
+                }
+            });
+
+            // --- Dark / Light Theme Toggle ---
+            const themeBtn = document.getElementById('themeBtn');
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            const htmlEl = document.documentElement;
+
+            function syncThemeIcons() {
+                const isDark = htmlEl.classList.contains('dark');
+                sunIcon.classList.toggle('hidden', !isDark);
+                moonIcon.classList.toggle('hidden', isDark);
+            }
+
+            themeBtn.addEventListener('click', () => {
+                htmlEl.classList.toggle('dark');
+                syncThemeIcons();
+            });
+
+            // --- Fullscreen API Toggle ---
+            const fullscreenBtn = document.getElementById('fullscreenBtn');
+            const fsBtnText = document.getElementById('fsBtnText');
+            const fsExpandIcon = document.getElementById('fsExpandIcon');
+            const fsCompressIcon = document.getElementById('fsCompressIcon');
+
+            function updateFullscreenUI() {
+                const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+                fsBtnText.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+                fsExpandIcon.classList.toggle('hidden', isFs);
+                fsCompressIcon.classList.toggle('hidden', !isFs);
+            }
+
+            fullscreenBtn.addEventListener('click', async () => {
+                try {
+                    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+                    if (!isFs) {
+                        const docEl = document.documentElement;
+                        if (docEl.requestFullscreen) {
+                            await docEl.requestFullscreen();
+                        } else if (docEl.webkitRequestFullscreen) {
+                            await docEl.webkitRequestFullscreen();
+                        } else {
+                            showToast('Fullscreen is not supported in this browser window.');
+                        }
+                    } else {
+                        if (document.exitFullscreen) {
+                            await document.exitFullscreen();
+                        } else if (document.webkitExitFullscreen) {
+                            await document.webkitExitFullscreen();
+                        }
+                    }
+                } catch (err) {
+                    showToast('Fullscreen blocked by browser or embedded frame. Try F11.');
+                }
+            });
+
+            document.addEventListener('fullscreenchange', updateFullscreenUI);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+
+            // --- Screen Wake Lock Toggle ---
+            const wakeLockBtn = document.getElementById('wakeLockBtn');
+            const wakeDot = document.getElementById('wakeDot');
+            const wakeText = document.getElementById('wakeText');
+            let wakeLock = null;
+            let isWakeDesired = false;
+
+            async function requestWakeLock() {
+                if (!('wakeLock' in navigator)) {
+                    showToast('Screen Wake Lock is not supported in this browser.');
+                    return;
+                }
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    isWakeDesired = true;
+                    wakeDot.classList.remove('bg-slate-400');
+                    wakeDot.classList.add('bg-emerald-500');
+                    wakeText.textContent = 'Screen Awake';
+                    showToast('Screen will stay awake while cooking.');
+
+                    wakeLock.addEventListener('release', () => {
+                        wakeDot.classList.remove('bg-emerald-500');
+                        wakeDot.classList.add('bg-slate-400');
+                        wakeText.textContent = 'Keep Awake';
+                    });
+                } catch (err) {
+                    showToast('Unable to enable Keep Awake mode.');
+                }
+            }
+
+            async function releaseWakeLock() {
+                isWakeDesired = false;
+                if (wakeLock !== null) {
+                    await wakeLock.release();
+                    wakeLock = null;
+                }
+                wakeDot.classList.remove('bg-emerald-500');
+                wakeDot.classList.add('bg-slate-400');
+                wakeText.textContent = 'Keep Awake';
+                showToast('Screen sleep timer restored.');
+            }
+
+            wakeLockBtn.addEventListener('click', () => {
+                if (wakeLock !== null) {
+                    releaseWakeLock();
+                } else {
+                    requestWakeLock();
+                }
+            });
+
+            document.addEventListener('visibilitychange', async () => {
+                if (isWakeDesired && document.visibilityState === 'visible') {
+                    await requestWakeLock();
+                }
+            });
+
+            // --- Load Recipe Modal & Saved Library Logic ---
+            function openModal() {
+                renderSavedPresets();
+                loaderModal.classList.remove('hidden');
+                rawRecipeInput.focus();
+            }
+
+            function closeModal() {
+                loaderModal.classList.add('hidden');
+            }
+
+            openLoaderBtn.addEventListener('click', openModal);
+            closeLoaderBtn.addEventListener('click', closeModal);
+
+            loaderModal.addEventListener('click', (e) => {
+                if (e.target === loaderModal) closeModal();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !loaderModal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            });
+
+            // Import .md or .txt file from computer/Drive sync folder
+            fileUploadInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    rawRecipeInput.value = String(ev.target.result || '');
+                    showToast(`Loaded "${file.name}" into parser.`);
+                };
+                reader.onerror = () => showToast('Could not read the selected file.');
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            // Restore default Turkey + Mashed Potatoes
+            restoreDefaultBtn.addEventListener('click', () => {
+                activeRecipes = structuredClone(DEFAULT_RECIPES);
+                saveActiveRecipes();
+                renderCheatSheet();
+                closeModal();
+                showToast('Restored default Turkey & Mashed Potatoes.');
+            });
+
+            // Parse pasted text & apply to active columns
+            parseAndApplyBtn.addEventListener('click', () => {
+                const parsedList = parseRawRecipeText(rawRecipeInput.value, detailLevelSelect.value);
+                if (!parsedList.length) {
+                    showToast('Paste recipe text or Markdown first.');
+                    return;
+                }
+
+                const slot = targetSlotSelect.value;
+                if (slot === 'left') {
+                    activeRecipes.left = { ...parsedList[0], accent: 'amber' };
+                } else if (slot === 'right') {
+                    activeRecipes.right = { ...parsedList[0], accent: 'emerald' };
+                } else {
+                    // Both columns mode
+                    activeRecipes.left = { ...parsedList[0], accent: 'amber' };
+                    if (parsedList.length >= 2) {
+                        activeRecipes.right = { ...parsedList[1], accent: 'emerald' };
+                    }
+                }
+
+                saveActiveRecipes();
+                renderCheatSheet();
+                closeModal();
+                showToast('Recipe parsed and applied to cheat-sheet.');
+            });
+
+            // Save current or parsed recipes to localStorage library
+            savePresetBtn.addEventListener('click', () => {
+                const parsedList = parseRawRecipeText(rawRecipeInput.value, detailLevelSelect.value);
+                let pairToSave = {
+                    left: activeRecipes.left,
+                    right: activeRecipes.right
+                };
+
+                if (parsedList.length === 1) {
+                    if (targetSlotSelect.value === 'right') {
+                        pairToSave = { left: activeRecipes.left, right: { ...parsedList[0], accent: 'emerald' } };
+                    } else {
+                        pairToSave = { left: { ...parsedList[0], accent: 'amber' }, right: activeRecipes.right };
+                    }
+                } else if (parsedList.length >= 2) {
+                    pairToSave = {
+                        left: { ...parsedList[0], accent: 'amber' },
+                        right: { ...parsedList[1], accent: 'emerald' }
+                    };
+                }
+
+                const customName = savePresetNameInput.value.trim();
+                const autoName = `${pairToSave.left.title} + ${pairToSave.right.title}`;
+                const preset = {
+                    id: `preset_${Date.now()}`,
+                    name: customName || autoName,
+                    savedAt: new Date().toLocaleDateString(),
+                    left: pairToSave.left,
+                    right: pairToSave.right
+                };
+
+                const presets = getSavedPresets();
+                presets.unshift(preset);
+                setSavedPresets(presets);
+                savePresetNameInput.value = '';
+                renderSavedPresets();
+                showToast(`Saved "${preset.name}" to local library.`);
+            });
+
+            function renderSavedPresets() {
+                const presets = getSavedPresets();
+                savedCountBadge.textContent = `${presets.length} saved`;
+
+                if (presets.length === 0) {
+                    savedPresetsList.innerHTML = `
+                        <div class="p-4 rounded-xl border border-dashed border-stone-300 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+                            No custom presets saved yet. Paste a recipe from Google Docs and click <strong>Save to Local Library</strong>.
+                        </div>
+                    `;
+                    return;
+                }
+
+                savedPresetsList.innerHTML = presets.map((preset) => `
+                    <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 shadow-2xs flex flex-col gap-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtml(preset.name)}</div>
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                                    L: ${escapeHtml(preset.left.title)} • R: ${escapeHtml(preset.right.title)}
+                                </div>
+                            </div>
+                            <button type="button" data-delete-id="${preset.id}" title="Delete saved preset"
+                                class="text-xs text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-1.5 py-0.5 rounded transition cursor-pointer">
+                                ✕
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-load-both="${preset.id}"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-700 text-white transition cursor-pointer">
+                                Load Both
+                            </button>
+                            <button type="button" data-swap-left="${preset.id}"
+                                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                → Left Col
+                            </button>
+                            <button type="button" data-swap-right="${preset.id}"
+                                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                → Right Col
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Bind preset action buttons
+                savedPresetsList.querySelectorAll('[data-load-both]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const found = getSavedPresets().find(p => p.id === btn.dataset.loadBoth);
+                        if (!found) return;
+                        activeRecipes = {
+                            left: { ...found.left, accent: 'amber' },
+                            right: { ...found.right, accent: 'emerald' }
+                        };
+                        saveActiveRecipes();
+                        renderCheatSheet();
+                        closeModal();
+                        showToast(`Loaded "${found.name}".`);
+                    });
+                });
+
+                savedPresetsList.querySelectorAll('[data-swap-left]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const found = getSavedPresets().find(p => p.id === btn.dataset.swapLeft);
+                        if (!found) return;
+                        activeRecipes.left = { ...found.left, accent: 'amber' };
+                        saveActiveRecipes();
+                        renderCheatSheet();
+                        closeModal();
+                        showToast(`Placed "${found.left.title}" in Left Column.`);
+                    });
+                });
+
+                savedPresetsList.querySelectorAll('[data-swap-right]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const found = getSavedPresets().find(p => p.id === btn.dataset.swapRight);
+                        if (!found) return;
+                        activeRecipes.right = { ...found.right, accent: 'emerald' };
+                        saveActiveRecipes();
+                        renderCheatSheet();
+                        closeModal();
+                        showToast(`Placed "${found.right.title}" in Right Column.`);
+                    });
+                });
+
+                savedPresetsList.querySelectorAll('[data-delete-id]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const remaining = getSavedPresets().filter(p => p.id !== btn.dataset.deleteId);
+                        setSavedPresets(remaining);
+                        renderSavedPresets();
+                        showToast('Removed saved preset.');
+                    });
+                });
+            }
+
+            // --- Download Standalone .HTML With Current Recipes Baked In ---
+            downloadStandaloneBtn.addEventListener('click', () => {
+                try {
+                    const serializedState = JSON.stringify(activeRecipes).replace(/</g, '\\u003c');
+                    const cloneDoc = document.documentElement.cloneNode(true);
+
+                    // Ensure modal starts closed in exported file
+                    const cloneModal = cloneDoc.getElementById('loaderModal');
+                    if (cloneModal) cloneModal.classList.add('hidden');
+
+                    // Inject baked-in DEFAULT_RECIPES right before initialization
+                    const scripts = cloneDoc.querySelectorAll('script');
+                    const mainScript = scripts[scripts.length - 1];
+                    if (mainScript) {
+                        mainScript.textContent = mainScript.textContent.replace(
+                            /const DEFAULT_RECIPES\s*=\s*\{[\s\S]*?\n\s*\};/,
+                            `const DEFAULT_RECIPES = ${serializedState};`
+                        );
+                    }
+
+                    const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+                    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const slug = `${activeRecipes.left.title}-${activeRecipes.right.title}`
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-|-$/g, '') || 'kitchen-cheatsheet';
+
+                    a.href = url;
+                    a.download = `${slug}-cheatsheet.html`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                    showToast(`Downloaded ${a.download}`);
+                } catch (err) {
+                    showToast('Could not generate standalone HTML file.');
+                }
+            });
+
+            // --- Initial Render ---
+            syncThemeIcons();
+            renderCheatSheet();
+        });
+    </script>
+</body>
+</html>
